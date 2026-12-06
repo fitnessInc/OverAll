@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, Image, StyleSheet, Dimensions, SafeAreaView, TouchableOpacity, Modal, FlatList, Alert, Pressable, } from 'react-native';
+import { View, Text, Image, StyleSheet, Dimensions, SafeAreaView, TouchableOpacity, Modal, FlatList, Alert, Pressable, ActivityIndicator } from 'react-native';
 import { Button } from 'react-native-elements';
 import { useSelector } from 'react-redux';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
@@ -42,6 +42,7 @@ const Pro = (prop) => {
   const [media, setMedia] = useState([])
   const [isOwner, setIsOwner] = useState(!route.params?.userId);
   const [profile, setProfile] = useState(null);
+  const [ loading, setLoading] = useState(false) 
 
 
   // USESELECTOR SECTION
@@ -340,33 +341,36 @@ const Pro = (prop) => {
                   style={styles.modalMedia}
                 />
               )}
-              {isOwner ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate("EditPro");
-
-                  }}
-                >
-                  <Text className=' text-left  font-extrabold text-3xl'> EDITE PROFILE</Text>
-                </TouchableOpacity>) : (
-                  <Pressable
-                    onPress={() =>
-                      handleReport({ targetType: 'profile', targetId: viewedUserId, reportedUserId: viewedUserId })
-                    }
-                    hitSlop={10}
-                    className="flex-row items-center self-center mt-2"
-                  >
-                    <Ionicons name="flag-outline" size={10} color="#f87171" />
-                    <Text className="text-red-500 text-lg ml-2 mb-20">{selectedMedia?.video ? 'Report video' : 'Report image'}</Text>
-                  </Pressable>
+              {isOwner ? (<TouchableOpacity
+                onPress={handleDelete}
+                disabled={loading}
+                className="px-4 py-2 rounded-lg bg-red-500"
+              >
+                {loading ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text className="text-white font-semibold">Delete</Text>
                 )}
+              </TouchableOpacity>
+              ) : (
+                <Pressable
+                  onPress={() =>
+                    handleReport({ targetType: 'profile', targetId: viewedUserId, reportedUserId: viewedUserId })
+                  }
+                  hitSlop={10}
+                  className="flex-row items-center self-center mt-2"
+                >
+                  <Ionicons name="flag-outline" size={10} color="#f87171" />
+                  <Text className="text-red-500 text-lg ml-2 mb-20">{selectedMedia?.video ? 'Report video' : 'Report image'}</Text>
+                </Pressable>
+              )}
               < TouchableOpacity onPress={CloseModal} style={styles.closeButton}>
-              <Text style={styles.closeButtonText}>CLOSE</Text>
-            </TouchableOpacity>
-          </View>
+                <Text style={styles.closeButtonText}>CLOSE</Text>
+              </TouchableOpacity>
+            </View>
           </Modal>
         )}
-    </View>
+      </View>
     </SafeAreaView >
   );
 };

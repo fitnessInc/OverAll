@@ -19,10 +19,11 @@
       "bundleIdentifier": "com.nanitosse.fitness",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-         "NSAppTransportSecurity": {
+        "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
         }
-      }
+      },
+      "buildNumber": "2"
     },
     "android": {
       "adaptiveIcon": {
@@ -31,7 +32,6 @@
       },
       "permissions": [
         "android.permission.RECORD_AUDIO"
-        
       ],
       "package": "com.nanitosse.fitness"
     },
@@ -53,12 +53,10 @@
         }
       ],
       "expo-asset",
-      
       [
         "expo-video",
         {
           "supportsBackgroundPlayback": true
-           
         }
       ]
     ]
