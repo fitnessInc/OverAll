@@ -11,10 +11,14 @@
       },
       "ios": {
         "simulator": false,
-          "image": "macos-sequoia-15.5-xcode-16.4"
+        "image": "macos-sequoia-15.5-xcode-16.4"
       }
     },
     "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://fitbackend-c9ug.onrender.com"
+      },
       "android": {
         "buildType": "app-bundle",
         "distribution": "store"
@@ -28,4 +32,3 @@
     }
   }
 }
-
