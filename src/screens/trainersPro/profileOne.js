@@ -1,21 +1,14 @@
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, Image, StyleSheet, Dimensions, SafeAreaView, TouchableOpacity, Modal, FlatList, Alert } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Picker } from '@react-native-picker/picker';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { View, Text, Image, StyleSheet, Dimensions, SafeAreaView, TouchableOpacity, Modal, FlatList, Alert, Pressable, } from 'react-native';
 import { Button } from 'react-native-elements';
 import { useSelector } from 'react-redux';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { setSelectedProfile } from '../../../redux/slices/selectedSlice';
-import { updateInfoPro } from '../../../redux/slices/infoSlice';
-import { setProfileMeta } from '../../../redux/slices/imageSlice';
 import { useDispatch } from 'react-redux';
-import * as VideoThumbnails from 'expo-video-thumbnails';
-import * as FileSystem from 'expo-file-system';
-import { authFetch } from '../../../firebase/authFetch'
+import { authFetch } from '../../../firebase/authFetch';
+import { handleReport } from '../../components/report'
+import { Ionicons } from '@expo/vector-icons';
 
 
 
@@ -43,17 +36,9 @@ const Pro = (prop) => {
   const dispatch = useDispatch();
   // USE STATE HOOK SECTION
   const [modal, setModal] = useState(false);
-  const [selectedValue, setSelectedValue] = useState("default");
   const [date, setDate] = useState(new Date());
-  const [trainees, Setrainees] = useState(1)
-  const [location, Setlocation] = useState('')
-  const [showPicker, setShowpicker] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState(null);
-  const [status, SetStatus] = useState({});
-  const [image, setImage] = useState(null);
-  const [videoThumbnails, setVideoThumbnails] = useState({});
-  const [thumbnailObject, setThumbnailsObject] = useState({})
   const [media, setMedia] = useState([])
   const [isOwner, setIsOwner] = useState(!route.params?.userId);
   const [profile, setProfile] = useState(null);
@@ -289,22 +274,33 @@ const Pro = (prop) => {
 
         <View className='px-1 items-center overflow-hidden rounded-2xl border border-gray-100'>
           <Image
-            source={profile?.avatar ? { uri: profile.avatar.uri } : require('../../assets/images/default.png')}
+            source={profile?.avatar?.uri ? { uri: profile?.avatar.uri } : require('../../assets/images/default.png')}
             className="w-full h-80 rounded-xl"
-            defaultSource={require('../../../assets/images/default.png')}
+            resizeMode="cover"
           />
         </View>
         <View style={styles.info}>
-          {isOwner &&
-            <TouchableOpacity
+          {isOwner ?
+            (<TouchableOpacity
               onPress={() => {
-               
+
                 navigation.navigate("EditPro");
 
               }}
             >
               <Text className=' text-left  font-extrabold text-3xl'> EDITE PROFILE</Text>
-            </TouchableOpacity>
+            </TouchableOpacity>) : (
+              <Pressable
+                onPress={() =>
+                  handleReport({ targetType: 'profile', targetId: viewedUserId, reportedUserId: viewedUserId })
+                }
+                hitSlop={10}
+                className="flex-row items-center self-center mt-2"
+              >
+                <Ionicons name="flag-outline" size={16} color="#f87171" />
+                <Text className="text-red-400 text-sm ml-1">Report profile</Text>
+              </Pressable>
+            )
           }
           <View className='gap-2'>
             <Text className='text-left text-xl fond-bold font-stretch-ultra-expanded'>{profile?.full_Name || 'NO FULL NAME'}</Text>
@@ -316,7 +312,8 @@ const Pro = (prop) => {
         <FlatList
           data={mediaItems}
           renderItem={renderItem}
-          keyExtractor={(item, index) => index.toString()}
+          // keyExtractor={(item, index) => index.toString()}
+          keyExtractor={(item) => String(item.id ?? item.uri)}
           numColumns={3}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ justifyContent: 'flex-start', alignContent: "center", }}
@@ -343,18 +340,33 @@ const Pro = (prop) => {
                   style={styles.modalMedia}
                 />
               )}
-              {isOwner &&
-                <TouchableOpacity onPress={() => handleDelete(selectedMedia)} style={styles.deleteButton}>
-                  <Text style={styles.deleteButtonText}>DELETE</Text>
-                </TouchableOpacity>
-              }
-              <TouchableOpacity onPress={CloseModal} style={styles.closeButton}>
-                <Text style={styles.closeButtonText}>CLOSE</Text>
-              </TouchableOpacity>
-            </View>
+              {isOwner ? (
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate("EditPro");
+
+                  }}
+                >
+                  <Text className=' text-left  font-extrabold text-3xl'> EDITE PROFILE</Text>
+                </TouchableOpacity>) : (
+                  <Pressable
+                    onPress={() =>
+                      handleReport({ targetType: 'profile', targetId: viewedUserId, reportedUserId: viewedUserId })
+                    }
+                    hitSlop={10}
+                    className="flex-row items-center self-center mt-2"
+                  >
+                    <Ionicons name="flag-outline" size={10} color="#f87171" />
+                    <Text className="text-red-500 text-lg ml-2 mb-20">{selectedMedia?.video ? 'Report video' : 'Report image'}</Text>
+                  </Pressable>
+                )}
+              < TouchableOpacity onPress={CloseModal} style={styles.closeButton}>
+              <Text style={styles.closeButtonText}>CLOSE</Text>
+            </TouchableOpacity>
+          </View>
           </Modal>
         )}
-      </View>
+    </View>
     </SafeAreaView >
   );
 };

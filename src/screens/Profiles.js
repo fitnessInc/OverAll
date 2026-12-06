@@ -1,6 +1,6 @@
 
 import React, { useCallback, useState, d } from "react";
-import { FlatList, StyleSheet, SafeAreaView } from "react-native";
+import { FlatList, StyleSheet, SafeAreaView, Text } from "react-native";
 import { ListItem, Avatar, } from 'react-native-elements';
 import { useSelector } from "react-redux";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
@@ -8,7 +8,8 @@ import { useDispatch } from 'react-redux';
 import { updateInfoPro } from "../../redux/slices/infoSlice";
 import { setProfileMeta } from "../../redux/slices/imageSlice";
 // import { selectPro } from "../../redux/reselect"
-import  {authFetch } from "../../firebase/authFetch";
+import { authFetch } from "../../firebase/authFetch";
+
 
 
 
@@ -17,13 +18,9 @@ const Profiles = ({ navigation }) => {
   const route = useRoute();
   console.log("objectRoute", route)
 
-  //  const profilePicture = useSelector(state => state.image.profiles[profileId]);
-  // const profileInfo = useSelector(state => state.info.infoPro);
-  // console.log('info', profileInfo);
-  // console.log('profile content ', profilePicture);
+
   const [profileList, setProfileList] = useState([]);
-  //  useFocusEffect run  sideEffect when   the screen gain fucus and clean the effect when the screen lose focus meanwhile 
-  // useCallback memoizes functions refference 
+
 
   useFocusEffect(
     useCallback(() => {
@@ -31,8 +28,8 @@ const Profiles = ({ navigation }) => {
 
       const fetchProfiles = async () => {
         try {
-          const res= await authFetch("/profiles")
-          
+          const res = await authFetch("/profiles")
+
           const data = await res.json();
 
           if (data.success && isActive) {
@@ -69,8 +66,6 @@ const Profiles = ({ navigation }) => {
       };
     }, [])
   );
-
-
   const renderItem = ({ item }) => (
     <ListItem
       bottomDivider
@@ -94,11 +89,19 @@ const Profiles = ({ navigation }) => {
 
       {/* Profile information from combined data */}
       <ListItem.Content>
-        <ListItem.Title>{item.full_Name}</ListItem.Title>
-        <ListItem.Subtitle>{item.function}</ListItem.Subtitle>
+        <ListItem.Title>
+          <Text style={{ fontWeight: 'bold' }}>Name: </Text>
+          {item.full_Name || '—'}
+        </ListItem.Title>
+        <ListItem.Subtitle>
+          <Text style={{ fontWeight: 'bold' }}>Function: </Text>
+          {item.function || '—'}
+        </ListItem.Subtitle>
       </ListItem.Content>
+
     </ListItem>
   );
+
 
 
   return (
@@ -107,7 +110,7 @@ const Profiles = ({ navigation }) => {
     >
       <FlatList
         data={profileList}  // Single combined array
-        keyExtractor={(item) => item.user_id.toString()}
+        keyExtractor={(item) => item.user_id}
         renderItem={renderItem}
       />
     </SafeAreaView >

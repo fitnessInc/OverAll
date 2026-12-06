@@ -2,7 +2,7 @@
 import { StyleSheet, Text, View, ImageBackground } from 'react-native';
 import Navigation from './src/navigation/navigation';
 import 'react-native-gesture-handler';
-import image from './assets/images/soccer.png';
+import image from './assets/images/soccer.jpg';
 import 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import  store  from './redux/store'
@@ -26,7 +26,6 @@ export default function App() {
               justifyContent: 'center',
 
             }}
-
           >
             <Navigation />
           </ ImageBackground>

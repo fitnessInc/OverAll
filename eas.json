@@ -22,7 +22,8 @@
       "ios": {
         "distribution": "store",
         "simulator": false,
-        "buildConfiguration": "Release"
+        "buildConfiguration": "Release",
+        "image": "latest"
       }
     }
   }

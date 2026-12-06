@@ -1,167 +1,163 @@
-import React from "react";
-import { Input, Button, Icon, Text } from "react-native-elements";
-import { View, ImageBackground, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
-import { Svg } from "react-native-svg";
-import { Dimensions } from 'react-native';
-import { BackgroundImage } from "@rneui/base";
-import { useState } from 'react';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import SignUpScreen from "./singnUp";
-import { auth } from "../../firebase/configue";
-import { Ionicons } from '@expo/vector-icons';
 
 
+import React, { useRef } from 'react';
+import {
+  View,
+  Text,
+  Pressable,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
+import { useForm, Controller } from 'react-hook-form';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
+ import { auth } from "../../firebase/configue";            
+import FormInput from "../components/formInput";  
 
 const LoggingScreen = ({ navigation }) => {
+  const passwordRef = useRef(null);
 
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setEerror] = useState();
-    const [spinnerLoad, setSpinnerLoad] = useState(false)
+  const {
+    control,
+    handleSubmit,
+    setError,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm({ defaultValues: { email: '', password: '' } });
 
-
-    const handleSignIn = async () => {
-        setEerror('')
-        if (!email || !password) {
-            setEerror('input your email and password ')
-            return
-        } else {
-            setSpinnerLoad(true)
-            try {
-                await signInWithEmailAndPassword(auth, email.trim(), password);
-
-            } catch (e) {
-                setEerror(authError(e.code))
-
-            } finally {
-                setSpinnerLoad(false)
-            }
-        }
-
-
-
-
-
-
+  const onSubmit = async ({ email, password }) => {
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      // onAuthStateChanged in Navigation handles the redirect
+    } catch (e) {
+      setError('root', { message: authError(e.code) });
     }
+  };
 
-    return (
+  const onForgotPassword = async () => {
+    const email = getValues('email').trim();
+    if (!email) {
+      setError('email', { message: 'Enter your email to reset your password' });
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setError('root', { message: 'Reset link sent. Check your inbox.' });
+    } catch (e) {
+      setError('root', { message: authError(e.code) });
+    }
+  };
 
+  return (
+    <KeyboardAvoidingView
+      className="flex-1"
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <View className="flex-1 justify-center px-6">
+        <Text className="text-white text-3xl font-bold text-center mb-8">
+          Welcome back
+        </Text>
 
-        <View style={styles.container}>
-            <View style={styles.inputContainer}>
-                <TextInput
-                    style={styles.input}
-                    placeholderTextColor='#555'
-                    placeholder="Email"
-                    onChangeText={text => setEmail(text)}
-                    value={email}
-                />
-                <Ionicons name="person" size={24} color="black" style={styles.icon} />
-            </View>
-            <View>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Password"
-                    placeholderTextColor='#555'
-                    onChangeText={text => setPassword(text)}
-                    value={password}
-                    secureTextEntry={true}
-                />
-                <Ionicons name="lock-closed" size={24} color="black" style={styles.icon} />
-                {error ? <Text className="text-red-500 mb-3">{error}</Text> : null}
-            </View>
-            <TouchableOpacity style={styles.button} onPress={handleSignIn}>
-                <Text style={styles.buttonText}>Tap To Login</Text>
-                <Text style={{ margin: 10, justifyContent: 'center' }}>Forgot Password?</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('SingUp')}>
-                <Text style={styles.buttonText}>Tap To SingUP</Text>
-                <Text style={{ margin: 10, justifyContent: 'center' }}>Forgot Password?</Text>
-            </TouchableOpacity>
-            <TouchableOpacity>
-                <View style={styles.socialIcons}>
-                    <Ionicons name="logo-facebook" size={24} color="blue" style={styles.socialIcon} />
-                    <Ionicons name="logo-google" size={24} color="red" style={styles.socialIcon} />
-                    <Ionicons name="logo-linkedin" size={24} color="purple" style={styles.socialIcon} />
-                </View>
-            </TouchableOpacity>
+        <Controller
+          control={control}
+          name="email"
+          rules={{
+            required: 'Email is required',
+            pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email' },
+          }}
+          render={({ field: { onChange, onBlur, value, ref } }) => (
+            <FormInput
+              ref={ref}
+              label="Email"
+              icon="person"
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              autoComplete="email"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.email?.message}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="password"
+          rules={{ required: 'Password is required' }}
+          render={({ field: { onChange, onBlur, value, ref } }) => (
+            <FormInput
+              ref={(el) => {
+                ref(el);              // lets React Hook Form focus it on error
+                passwordRef.current = el; // lets the email field jump here
+              }}
+              label="Password"
+              icon="lock-closed"
+              placeholder="••••••••"
+              secure
+              textContentType="password"
+              autoComplete="password"
+              returnKeyType="done"
+              onSubmitEditing={handleSubmit(onSubmit)}
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.password?.message}
+            />
+          )}
+        />
+
+        <Pressable onPress={onForgotPassword} className="self-end mb-4" hitSlop={8}>
+          <Text className="text-white/80 text-sm underline">Forgot password?</Text>
+        </Pressable>
+
+        {errors.root && (
+          <Text className="text-red-400 text-sm text-center mb-3">
+            {errors.root.message}
+          </Text>
+        )}
+
+        <Pressable
+          onPress={handleSubmit(onSubmit)}
+          disabled={isSubmitting}
+          className={`h-14 rounded-xl items-center justify-center ${
+            isSubmitting ? 'bg-emerald-700' : 'bg-emerald-500 active:bg-emerald-600'
+          }`}
+        >
+          {isSubmitting ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text className="text-white text-base font-bold">Log in</Text>
+          )}
+        </Pressable>
+
+        <View className="flex-row justify-center mt-6">
+          <Text className="text-white/80">Don't have an account? </Text>
+          <Pressable onPress={() => navigation.navigate('SingUp')} hitSlop={8}>
+            <Text className="text-emerald-400 font-bold">Sign up</Text>
+          </Pressable>
         </View>
-
-
-
-
-    )
-
+      </View>
+    </KeyboardAvoidingView>
+  );
 };
 
 function authError(code) {
-    switch (code) {
-        case 'auth/invalid-email':
-            return 'That email address looks invalid.';
-        case 'auth/user-not-found':
-        case 'auth/wrong-password':
-        case 'auth/invalid-credential':
-            return 'Incorrect email or password.';
-        case 'auth/too-many-requests':
-            return 'Too many attempts. Try again later.';
-        default:
-            return 'Something went wrong. Please try again.';
-    }
+  switch (code) {
+    case 'auth/invalid-email':
+      return 'That email address looks invalid.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Incorrect email or password.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Try again later.';
+    default:
+      return 'Something went wrong. Please try again.';
+  }
 }
-
-
-
-
-const styles = StyleSheet.create({
-
-
-    container: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-
-    input: {
-        height: 50,
-        width: '100%',
-        borderColor: 'black',
-        borderWidth: 1,
-        borderRadius: 6,
-        paddingLeft: 14,
-        paddingRight: 44,
-        color: '#14213D',
-        backgroundColor: 'white'
-
-    },
-    button: {
-        backgroundColor: 'transparent',
-        padding: 10,
-        borderRadius: 3,
-        alignContent: 'center',
-        textAlign: 'right'
-    },
-    buttonText: {
-        color: 'black',
-        fontSize: 20,
-        textAlign: 'center'
-
-
-    },
-    icon: {
-        position: 'absolute',
-        right: 10,
-    },
-    socialIcons: {
-        flexDirection: 'row',
-        marginTop: 10,
-
-    },
-    socialIcon: {
-        marginHorizontal: 10,
-    }
-
-
-})
 
 export default LoggingScreen;

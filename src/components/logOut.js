@@ -28,4 +28,6 @@ export default function useLogout() {
   };
 
   return { confirmLogout, loading };
-}
+};
+
+

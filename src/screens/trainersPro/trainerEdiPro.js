@@ -40,7 +40,7 @@ const EditPro = (prop) => {
 
 
     });
-    const [loaded, setLoaded] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [avatarUri, setAvatarUri] = useState(null);
 
 
@@ -50,6 +50,12 @@ const EditPro = (prop) => {
     //METADATAPICKER
 
     const pickMedia = async () => {
+        console.log('pickMedia is taped , isLoding:', isLoading)
+        if (isLoading) {
+            console.log('STOPPED: isLoading is true');
+            return;
+
+        }
 
 
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -58,9 +64,11 @@ const EditPro = (prop) => {
             return;
         }
 
+
+
         const result = await ImagePicker.launchImageLibraryAsync({
 
-            MediaTypeOptions: ImagePicker.MediaType.Images,
+            mediaTypes: ['images'],
             allowsEditing: true,
             aspect: [4, 3],
             quality: 1,
@@ -71,8 +79,9 @@ const EditPro = (prop) => {
             return;
         }
 
-        const asset = result.assets[0]
+        const asset = result.assets[0];
 
+        setIsLoading(true)
 
         const objectInstance = new FormData()
         objectInstance.append('avatar', {
@@ -105,6 +114,8 @@ const EditPro = (prop) => {
             }
         } catch (e) {
             console.log('Upload error:', e);
+        } finally {
+            setIsLoading(false)
         }
 
 
@@ -181,6 +192,7 @@ const EditPro = (prop) => {
         useCallback(() => {
             let active = true;
             (async () => {
+                setIsLoading(true);
                 try {
                     const request = await authFetch('/profiles/me');
                     const data = await request.json();
@@ -193,10 +205,12 @@ const EditPro = (prop) => {
                             certification: d.certification ?? '',
                             function: d.function ?? '',
                         });
-                        setLoaded(true);
+                        
                     }
                 } catch (e) {
                     console.log('load profile error:', e);
+                }finally{
+                    setIsLoading(false)
                 }
             })();
             return () => { active = false; };
@@ -233,17 +247,18 @@ const EditPro = (prop) => {
 
         try {
 
-            const request = await authFetch('profiles/me', {
+            const request = await authFetch('/profiles/me', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ avatar: { url: null, thumbnail: null } })
+                body: JSON.stringify({ avatar: { uri: null, thumbnail: null } })
 
 
             });
             const data = await request.json();
             if (request.ok) {
                 console.log("avatar is wiped !!!!:", data)
-                dispatch(setProfileMeta({ id: profileId, newImage: null }));
+                 setAvatarUri(null)
+                
 
             } else {
                 console.log(" delete avatar faild Oups!!!:", data)
@@ -296,7 +311,7 @@ const EditPro = (prop) => {
                 {/* Profile Image Section */}
                 <View style={styles.imageSection}>
                     <Image
-                        source={{ uri: item.profileImage }}
+                        source={item.profileImage ? { uri: item.profileImage } : require('../../assets/images/default.png')}
                         style={styles.profileImage}
                         resizeMode="cover"
                     />
@@ -362,6 +377,7 @@ const EditPro = (prop) => {
                 keyExtractor={(item) => item.id}
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
             />
 
             <View style={styles.saveAllContainer}>
@@ -373,7 +389,7 @@ const EditPro = (prop) => {
                         borderRadius: 8,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        marginBottom:40
+                        marginBottom: 40
 
                     }}>
                     {
