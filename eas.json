@@ -26,8 +26,8 @@
       "ios": {
         "distribution": "store",
         "simulator": false,
-        "buildConfiguration": "Release",
-        "image": "macos-sequoia-15.6-xcode-26.2"
+        "buildConfiguration": "Release"
+       
       }
     }
   }
