@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import { View, Text, TextInput, Image, StyleSheet, Dimensions, SafeAreaView, TouchableOpacity, Modal, FlatList, Alert, ActivityIndicator } from 'react-native';
 import { ListItem, Button } from "react-native-elements";
 import * as ImagePicker from 'expo-image-picker';
-import { Video } from "expo-av";
 import { useSelector, useDispatch } from "react-redux";
 import { setProfileMeta, clearProfileMeta } from "../../../redux/slices/imageSlice";
 import { useRoute, useNavigation, useFocusEffect } from "@react-navigation/native";
