@@ -10,8 +10,8 @@
         "buildType": "apk"
       },
       "ios": {
-        "simulator": false,
-        "image": "macos-sequoia-15.5-xcode-16.4"
+        "simulator": false
+       
       }
     },
     "production": {
