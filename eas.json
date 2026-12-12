@@ -11,7 +11,6 @@
       },
       "ios": {
         "simulator": false
-       
       }
     },
     "production": {
@@ -20,6 +19,7 @@
         "EXPO_PUBLIC_API_URL": "https://fitbackend-c9ug.onrender.com",
         "EXPO_PUBLIC_USE_RN_FETCH": "1"
       },
+      
       "android": {
         "buildType": "app-bundle",
         "distribution": "store"
@@ -28,8 +28,10 @@
         "distribution": "store",
         "simulator": false,
         "buildConfiguration": "Release"
-       
       }
-    }
+    },
+    "submit": {
+        "production": {}
+      }
   }
 }
