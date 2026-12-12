@@ -1,7 +1,6 @@
 
 import React, { useCallback, useState, d } from "react";
-import { FlatList, StyleSheet, SafeAreaView, Text } from "react-native";
-import { ListItem, Avatar, } from 'react-native-elements';
+import { ListItem, Avatar } from 'react-native-elements';
 import { useSelector } from "react-redux";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import { useDispatch } from 'react-redux';
@@ -9,6 +8,7 @@ import { updateInfoPro } from "../../redux/slices/infoSlice";
 import { setProfileMeta } from "../../redux/slices/imageSlice";
 // import { selectPro } from "../../redux/reselect"
 import { authFetch } from "../../firebase/authFetch";
+import { FlatList, StyleSheet, SafeAreaView, Text,View } from "react-native";
 
 
 
@@ -78,26 +78,28 @@ const Profiles = ({ navigation }) => {
 
       })}
     >
+      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 16 }}>
+        <Avatar
+          source={item.avatar?.uri ? { uri: item.avatar.uri } : require('../assets/images/meal.png')}
+          size="medium"
+          icon={{ name: 'person', type: 'material', color: 'white' }}
+          overlayContainerStyle={{ backgroundColor: 'black' }}
+          rounded
+        />
 
-      <Avatar
-        source={item.avatar?.uri ? { uri: item.avatar.uri } : require('../assets/images/meal.png')}
-        size="medium"
-        icon={{ name: 'person', type: 'material', color: 'white' }}
-        overlayContainerStyle={{ backgroundColor: 'black' }}
-        rounded
-      />
+        <ListItem.Content>
+          <ListItem.Title>
+            <Text style={{ fontWeight: 'bold' }}>Name: </Text>
+            {item.full_Name || '—'}
+          </ListItem.Title>
+          <ListItem.Subtitle>
+            <Text style={{ fontWeight: 'bold' }}>Function: </Text>
+            {item.function || '—'}
+          </ListItem.Subtitle>
+        </ListItem.Content>
+      </View>
 
-      {/* Profile information from combined data */}
-      <ListItem.Content>
-        <ListItem.Title>
-          <Text style={{ fontWeight: 'bold' }}>Name: </Text>
-          {item.full_Name || '—'}
-        </ListItem.Title>
-        <ListItem.Subtitle>
-          <Text style={{ fontWeight: 'bold' }}>Function: </Text>
-          {item.function || '—'}
-        </ListItem.Subtitle>
-      </ListItem.Content>
+
 
     </ListItem>
   );

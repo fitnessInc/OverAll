@@ -5,17 +5,17 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.nanitosse.fitness",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": true
+          "NSAllowsArbitraryLoads": false
         }
       },
       "buildNumber": "3"
@@ -25,9 +25,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ],
+      
       "package": "com.nanitosse.fitness"
     },
     "web": {
@@ -51,24 +49,24 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos",
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera",
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone"
+          "photosPermission": "Fatime Fitness needs access to your photos so you can choose profile pictures and upload workout photos and videos to your gallery.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       "expo-asset",
       [
         "expo-video",
         {
-          "supportsBackgroundPlayback": true
+          "supportsBackgroundPlayback": false
         }
       ],
       "@react-native-community/datetimepicker",
       "expo-font",
       "expo-image",
       "expo-mail-composer",
-      "expo-status-bar",
-      "expo-splash-screen"
+      "expo-status-bar"
+      
     ]
   }
 }

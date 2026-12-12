@@ -14,7 +14,7 @@ export default function useDeleteAccount() {
         setLoading(true);
 
         try {
-            const request = await authFetch('/profiles/me', { method: 'DELETE' });
+            const request = await authFetch('/deleteAccount/me', { method: 'DELETE' });
             console.log('delete status:', request.status); 
             const data = await request.json();
 

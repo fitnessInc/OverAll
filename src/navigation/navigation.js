@@ -5,7 +5,6 @@ import HomeScreen from '../screens/HomeScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import { Images } from '../config/images';
 import { Image, View } from 'react-native';
-import ChatScreen from '../screens/ChatScreen';
 import { DefaultTheme } from "@react-navigation/native"
 import LoggingScreen from '../screens/LoggingScreen';
 import Profiles from '../screens/Profiles';

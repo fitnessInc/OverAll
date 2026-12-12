@@ -133,7 +133,7 @@ const EditPro = (prop) => {
         }
 
         const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.All,
+            mediaTypes: ['images', 'videos'],
             allowsEditing: true,
             aspect: [4, 3],
             quality: 1,
@@ -147,21 +147,23 @@ const EditPro = (prop) => {
         const asset = result.assets[0];
         const Video = asset.type === "video";
         const assetFile = Video ? 'video' : 'photo';
+        const title = asset.fileName || 'untitled';
         //  new objectInstance is the instance object of FormData() it means copy of   FormDtata()  constructor 
         const objectInstance = new FormData()
+        objectInstance.append('title',title);
 
         objectInstance.append(assetFile, {
 
-            title: asset.fileName || 'untitled',
             uri: asset.uri,
             name: asset.fileName || `upload_${Date.now()}.${Video ? 'mp4' : 'jpg'}`,
             type: asset.mimeType || (Video ? 'video/mp4' : 'image/jpeg'),
 
         });
         // append is method that that add key,value pair to the  instanceObject create  from FromData()
-        objectInstance.append("title:", asset.fileName || "untitle");
+      
 
         try {
+            setIsLoading(true);
             const request = await authFetch(`/upload/me/media`, {
                 method: 'POST',
                 body: objectInstance,
@@ -178,6 +180,8 @@ const EditPro = (prop) => {
             }
         } catch (e) {
             console.log('Upload error:', e);
+        }finally {
+            setIsLoading(false);
         }
 
 

@@ -36,7 +36,6 @@ const Pro = (prop) => {
   const dispatch = useDispatch();
   // USE STATE HOOK SECTION
   const [modal, setModal] = useState(false);
-  const [date, setDate] = useState(new Date());
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [media, setMedia] = useState([])
@@ -72,12 +71,6 @@ const Pro = (prop) => {
 
 
 
-  const onChange = (event, selectedDate) => {
-    const currentDate = selectedDate || date;
-    setDate(currentDate);
-    setShowpicker(false);
-    console.log(selectedDate)
-  };
 
 
   const deleteMedia = async (item) => {
@@ -187,7 +180,7 @@ const Pro = (prop) => {
   );
 
   const mediaItems = media.map(item => ({
-    id: item.id,
+    id: item.id ?? item._id,
     uri: item.url,
     isVideo: item.type === 'video',
     isImage: item.type == 'video' ? null : item.url,
@@ -342,14 +335,14 @@ const Pro = (prop) => {
                 />
               )}
               {isOwner ? (<TouchableOpacity
-                onPress={handleDelete}
+                onPress={()=>handleDelete(selectedMedia)}
                 disabled={loading}
-                className="px-4 py-2 rounded-lg bg-red-500"
+                className="px-4 py-2 rounded-lg bg-red-500  mt-2 mb-20"
               >
                 {loading ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text className="text-white font-semibold">Delete</Text>
+                  <Text className="text-white font-semibold  ">Delete</Text>
                 )}
               </TouchableOpacity>
               ) : (
