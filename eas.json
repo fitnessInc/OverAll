@@ -29,9 +29,10 @@
         "simulator": false,
         "buildConfiguration": "Release"
       }
-    },
-    "submit": {
+    }
+    
+  },
+  "submit": {
         "production": {}
       }
-  }
 }
