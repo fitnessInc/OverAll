@@ -11,7 +11,7 @@ const lightColors = {
 
 const darkColors = {
   background: '#121212',
-  text: '#f5f5f5',
+  text: '#121212',
   textMuted: '#9e9e9e',
   primary: '#818cf8',
   error: '#ef5350',

@@ -33,7 +33,7 @@ const FormInput = forwardRef(({ label, icon, error, secure = false, className = 
 
         <TextInput
           ref={ref}
-          className="flex-1 text-white text-base"
+          className="flex-1 text-base"
           style={[{ color: colors.text }, style]}
           placeholderTextColor={colors.textMuted}
           secureTextEntry={hidden}
