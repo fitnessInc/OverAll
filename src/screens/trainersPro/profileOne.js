@@ -32,8 +32,7 @@ const Pro = (prop) => {
   const viewedUserId = route.params?.userId;
   const ownProfile = !viewedUserId;
   const profileData = route.params?.profileData ;
-  const avatarUri= profile?.avatar?.uri ?? profileData?.avatar?.uri 
-  console.log('avatarUri:', avatarUri, '| profile:', !!profile, '| profileData:', !!profileData);
+  
 
   console.log('routeObject')
 
@@ -46,7 +45,9 @@ const Pro = (prop) => {
   const [media, setMedia] = useState([])
   const [isOwner, setIsOwner] = useState(!route.params?.userId);
 const [profile, setProfile] = useState(profileData ?? null);
-  const [ loading, setLoading] = useState(false) 
+  const [ loading, setLoading] = useState(false) ;
+  const avatarUri= profile?.avatar?.uri ?? profileData?.avatar?.uri 
+  console.log('avatarUri:', avatarUri, '| profile:', !!profile, '| profileData:', !!profileData);
 
 
   // USESELECTOR SECTION
