@@ -28,9 +28,14 @@ const EmptyArray = [];
 const Pro = (prop) => {
   const { navigation, route } = prop;
   // PARAMS SECTION
-  const routy = useRoute();
-  console.log('routeObject', routy)
 
+  const viewedUserId = route.params?.userId;
+  const ownProfile = !viewedUserId;
+  const profileData = route.params?.profileData ;
+  const avatarUri= profile?.avatar?.uri ?? profileData?.avatar?.uri 
+  console.log('avatarUri:', avatarUri, '| profile:', !!profile, '| profileData:', !!profileData);
+
+  console.log('routeObject')
 
   // Dispatch;
   const dispatch = useDispatch();
@@ -40,7 +45,7 @@ const Pro = (prop) => {
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [media, setMedia] = useState([])
   const [isOwner, setIsOwner] = useState(!route.params?.userId);
-  const [profile, setProfile] = useState(null);
+const [profile, setProfile] = useState(profileData ?? null);
   const [ loading, setLoading] = useState(false) 
 
 
@@ -49,29 +54,8 @@ const Pro = (prop) => {
   // const infoSelected = useSelector(state => state.info.infoPro || EmptyObject);
 
   const uid = useSelector(state => state.auth.user.uid)
-  // VIDEO CONTROLLER INSTENCE SECTION
-  // replace profileId  
-
-  const viewedUserId = route.params?.userId;
-  const ownProfile = !viewedUserId;
-
-
-
-  // useMemo let's you catch  a result of expensive calculation between rerender   in other term it memoizes  function  result
-  //  and newSet() method return an array  whit  unique element  it discards deplucation 
-  const videoSet = useMemo(() => {
-    const videoUris = media
-      .filter(item => item === 'video')
-      .map(item => item.url)
-    return new Set(videoUris)
-
-  }, [media])
-
-
-
-
-
-
+ 
+  
 
   const deleteMedia = async (item) => {
     const type = item.type ?? (item.video ? 'video' : 'photo');
@@ -268,7 +252,7 @@ const Pro = (prop) => {
 
         <View className='px-1 items-center overflow-hidden rounded-2xl border border-gray-100'>
           <Image
-            source={profile?.avatar?.uri ? { uri: profile?.avatar.uri } : require('../../assets/images/default.png')}
+            source={avatarUri ? { uri: avatarUri } : require('../../assets/images/default.png')}
             className="w-full h-80 rounded-xl"
             resizeMode="cover"
           />
